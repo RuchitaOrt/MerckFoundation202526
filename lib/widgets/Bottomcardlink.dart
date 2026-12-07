@@ -17,7 +17,9 @@ class Bottomcardlink extends StatelessWidget {
       padding: EdgeInsets.only(top: 10, bottom: 10),
       color: Customcolor.colorBlue,
       child:
-       FormLabel(text:  "© Merck Foundation is a German Non-Profit limited liability Company, established on 31 May 2017",
+       FormLabel(text:  
+       "© 2026 Merck Foundation. All rights reserved. Content is not intended for audiences in the US or Canada.",
+      //  "© Merck Foundation is a German Non-Profit limited liability Company, established on 31 May 2017",
           textAlignment: TextAlign.center,
           labelColor: Colors.white,fontSize: responsive.fontSize(2), ),
       

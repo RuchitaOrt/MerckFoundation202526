@@ -1,5 +1,5 @@
 {
-    "environment": "Live",
+    "environment": "UAT",
     "version": "1",
     "UAT": {
         "hostUrl": "https://mfv1-uat.ortdemo.com/",
