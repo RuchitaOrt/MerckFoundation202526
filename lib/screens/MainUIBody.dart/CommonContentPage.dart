@@ -118,7 +118,7 @@ void didPopNext() {
               padding: const EdgeInsets.only(bottom: 10),
               child: CustomAdvFab(
                 controller: _fabController,
-                expandedHeight:programMenus.length ==3? size.height * 0.30:programMenus.length ==5? size.height * 0.40:programMenus.length ==6? size.height * 0.45:programMenus.length ==7? size.height * 0.55: size.height * 0.60,
+                expandedHeight:(programMenus.length ==3 ||programMenus.length ==4)?  size.height * 0.30:programMenus.length ==5? size.height * 0.40:programMenus.length ==6? size.height * 0.45:programMenus.length ==7? size.height * 0.55: size.height * 0.60,
                 icon: Icons.menu,
                 iconColor: Colors.white,
                 backgroundColor: Customcolor.textBlueColor,

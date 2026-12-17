@@ -200,36 +200,52 @@ Future<void> _loadNextLocalPage() async {
     final response =
         result.data ?? {};
 
-    // final data =
-    //     response['data'] ?? [];
+  
+// final rawData = response['data'];
 
-    // storyList = data
-    //     .map<StoryModel>(
-    //       (e) =>
-    //           StoryModel.fromJson(e),
-    //     )
-    //     .toList();
+// if (rawData is List) {
+//   storyList = rawData
+//       .map<StoryModel>(
+//         (e) => StoryModel.fromJson(e),
+//       )
+//       .toList();
+// } else {
+//   storyList = [];
+// }
 
-    // hasMore = type ==
-    //         MediaType.photoGallery
-    //     ? false
-    //     : response['next'] != null;
+// hasMore = type == MediaType.photoGallery
+//     ? false
+//     : response['next'] != null;
 final rawData = response['data'];
 
-if (rawData is List) {
-  storyList = rawData
-      .map<StoryModel>(
-        (e) => StoryModel.fromJson(e),
-      )
-      .toList();
+List<dynamic> data = [];
+
+if (type == MediaType.ambassadorAlbum &&
+    (rawData == null ||
+        (rawData is List && rawData.isEmpty))) {
+  // Only Ambassador Album uses ambassador_images
+  final ambassadorImages = response['ambassador_images'];
+
+  data = ambassadorImages is List
+      ? ambassadorImages
+      : [];
 } else {
-  storyList = [];
+  // All other APIs continue using data as before
+  data = rawData is List ? rawData : [];
 }
 
-hasMore = type == MediaType.photoGallery
+storyList = data
+    .map<StoryModel>(
+      (e) => StoryModel.fromJson(
+        Map<String, dynamic>.from(e),
+      ),
+    )
+    .toList();
+
+hasMore = (type == MediaType.photoGallery ||
+        type == MediaType.ambassadorAlbum)
     ? false
     : response['next'] != null;
-
   } 
   else {
 

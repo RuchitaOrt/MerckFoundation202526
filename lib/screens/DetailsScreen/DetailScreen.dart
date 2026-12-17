@@ -389,11 +389,11 @@ leader_id:widget.articleId!
               const SizedBox(height: 10),
               widget.isDetailApiCalled==false?Container()
 : 
-(provider.articleDetail?.boilerPlateData?.content?.trim().isNotEmpty ?? false)
+(provider.articleDetail?.boilerPlateData?.trim().isNotEmpty ?? false)
     ? Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: SmartHtmlWidget(
-          html: provider.articleDetail!.boilerPlateData!.content!,
+          html: provider.articleDetail!.boilerPlateData!,
         ),
       )
     : const SizedBox.shrink(),

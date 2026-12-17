@@ -15,7 +15,7 @@ final String? leader_lang;
 
   /// ✅ LANGUAGES
   final List<AvailableLanguage> availableLanguages;
-  final BoilerPlateData? boilerPlateData;
+  final String? boilerPlateData;
 
   ArticleModel({
     required this.id,
@@ -54,9 +54,10 @@ final String? leader_lang;
       availableLanguages: (json['available_languages'] as List? ?? [])
           .map((e) => AvailableLanguage.fromJson(e))
           .toList(),
-      boilerPlateData: json['boiler_plate_data'] is Map<String, dynamic>
-          ? BoilerPlateData.fromJson(json['boiler_plate_data'])
-          : null,
+      boilerPlateData:  json['boiler_plate_content'] ??"",
+      // json['boiler_plate_content'] is Map<String, dynamic>
+      //     ? BoilerPlateData.fromJson(json['boiler_plate_content'])
+      //     : null,
           leader_lang:json['leader_lang'] ?? ""
     );
   }

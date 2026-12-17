@@ -23,26 +23,100 @@ class PushNotifications {
   GlobalLists.notificationData = data;
 }
 static void _handleNavigation(Map<String, dynamic> data) {
-  print("Notification Data: $data");
-   
-  // GlobalLists.notificationData = data;
-  // GlobalLists.launchedFromNotification = true;
-  routeGlobalKey.currentState?.push(
-    MaterialPageRoute(
-      builder: (_) => DetailScreen(
-        "",
-        "",
-        title: data["title"] ?? "",
-        articleId: data["article_id"] ?? "",
-        languageId: data["language_id"] ?? "",
-        isDetailApiCalled: true,
-        shareLink: data["shareLink"] ?? "",
-        menuID: data["menuID"] ?? "",
-        isComingFromNotication:true
+  debugPrint("========== HANDLE NOTIFICATION ==========");
+  debugPrint("DATA: $data");
+
+  final articleId = data['article_id']?.toString() ?? '';
+  final languageId = data['language_id']?.toString() ?? '';
+
+  if (articleId.isEmpty || languageId.isEmpty) {
+    debugPrint("Missing article_id or language_id");
+    return;
+  }
+
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    final navigator = routeGlobalKey.currentState;
+
+    if (navigator == null) {
+      debugPrint("Navigator is null");
+      return;
+    }
+
+    debugPrint("Navigating to DetailScreen");
+
+    navigator.push(
+      MaterialPageRoute(
+        builder: (_) => DetailScreen(
+          "",
+          "",
+          title: data['title']?.toString() ?? '',
+          articleId: articleId,
+          languageId: languageId,
+          isDetailApiCalled: true,
+          shareLink: data['shareLink']?.toString() ?? '',
+          menuID: data['menuID']?.toString() ?? '',
+          isComingFromNotication: true,
+        ),
       ),
-    ),
-  );
+    );
+  });
 }
+// static void _handleNavigation(Map<String, dynamic> data) {
+//   debugPrint("========== NOTIFICATION NAVIGATION ==========");
+//   debugPrint("Notification Data: $data");
+
+//   final articleId = data['article_id']?.toString() ?? '';
+//   final languageId = data['language_id']?.toString() ?? '';
+
+//   if (articleId.isEmpty || languageId.isEmpty) {
+//     debugPrint("ERROR: article_id or language_id is missing");
+//     return;
+//   }
+
+//   final navigator = routeGlobalKey.currentState;
+
+//   if (navigator == null) {
+//     debugPrint("ERROR: Navigator is not ready");
+//     return;
+//   }
+
+//   navigator.push(
+//     MaterialPageRoute(
+//       builder: (_) => DetailScreen(
+//         "",
+//         "",
+//         title: data['title']?.toString() ?? '',
+//         articleId: articleId,
+//         languageId: languageId,
+//         isDetailApiCalled: true,
+//         shareLink: data['shareLink']?.toString() ?? '',
+//         menuID: data['menuID']?.toString() ?? '',
+//         isComingFromNotication: true,
+//       ),
+//     ),
+//   );
+// }
+// static void _handleNavigation(Map<String, dynamic> data) {
+//   print("Notification Data: $data");
+   
+//   // GlobalLists.notificationData = data;
+//   // GlobalLists.launchedFromNotification = true;
+//   routeGlobalKey.currentState?.push(
+//     MaterialPageRoute(
+//       builder: (_) => DetailScreen(
+//         "",
+//         "",
+//         title: data["title"] ?? "",
+//         articleId: data["article_id"] ?? "",
+//         languageId: data["language_id"] ?? "",
+//         isDetailApiCalled: true,
+//         shareLink: data["shareLink"] ?? "",
+//         menuID: data["menuID"] ?? "",
+//         isComingFromNotication:true
+//       ),
+//     ),
+//   );
+// }
   static Future<void> init() async {
 
     await _messaging.requestPermission(
@@ -50,11 +124,20 @@ static void _handleNavigation(Map<String, dynamic> data) {
       badge: true,
       sound: true,
     ); 
+    if (Platform.isIOS) {
+  await _messaging.setForegroundNotificationPresentationOptions(
+    alert: true,
+    badge: true,
+    sound: true,
+  );
+}
 FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
    print("========== BACKGROUND TAP ==========");
   print("Data : ${message.data}");
   print("Data JSON : ${jsonEncode(message.data)}");
   print("===================================");
+debugPrint("BACKGROUND NOTIFICATION CLICKED");
+  debugPrint("DATA: ${message.data}");
 
   _handleNavigation(message.data);
 });
@@ -105,23 +188,38 @@ FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
   }
     // print("🔥 FCM TOKEN: $token");
 
-    FirebaseMessaging.onMessage.listen((message) {
-      if (message.notification != null) {
-         print("========== FOREGROUND ==========");
-  print("Title: ${message.notification?.title}");
-  print("Body : ${message.notification?.body}");
-  print("Data : ${message.data}");
-  print("Data JSON : ${jsonEncode(message.data)}");
-  print("===============================");
+  //   FirebaseMessaging.onMessage.listen((message) {
+  //     if (message.notification != null) {
+  //        print("========== FOREGROUND ==========");
+  // print("Title: ${message.notification?.title}");
+  // print("Body : ${message.notification?.body}");
+  // print("Data : ${message.data}");
+  // print("Data JSON : ${jsonEncode(message.data)}");
+  // print("===============================");
 
-        showNotification(
-          title: message.notification!.title,
-          body: message.notification!.body,
-            payload: jsonEncode(message.data),
-        );
-      }
-    });
+  //       showNotification(
+  //         title: message.notification!.title,
+  //         body: message.notification!.body,
+  //           payload: jsonEncode(message.data),
+  //       );
+  //     }
+  //   });
+FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+  debugPrint("========== FOREGROUND NOTIFICATION ==========");
+  debugPrint("Title: ${message.notification?.title}");
+  debugPrint("Body: ${message.notification?.body}");
+  debugPrint("Data: ${message.data}");
+  debugPrint("==============================================");
 
+  final title = message.notification?.title ?? message.data['title'] ?? '';
+  final body = message.notification?.body ?? message.data['body'] ?? '';
+
+  showNotification(
+    title: title,
+    body: body,
+    payload: jsonEncode(message.data),
+  );
+});
     RemoteMessage? initialMessage =
     await FirebaseMessaging.instance.getInitialMessage();
 
@@ -155,12 +253,32 @@ static Future<void> localNotiInit() async {
   await _fln.initialize(
     settings,
     onDidReceiveNotificationResponse: (details) {
-      print("Notification tapped: ${details.payload}");
-      if (details.payload != null) {
-    final data = jsonDecode(details.payload!);
+  debugPrint("========== LOCAL NOTIFICATION CLICKED ==========");
+  debugPrint("Payload: ${details.payload}");
+
+  if (details.payload == null || details.payload!.isEmpty) {
+    debugPrint("Notification payload is empty");
+    return;
+  }
+
+  try {
+    final Map<String, dynamic> data =
+        jsonDecode(details.payload!);
+
+    debugPrint("Decoded notification data: $data");
 
     _handleNavigation(data);
+  } catch (e) {
+    debugPrint("Notification navigation error: $e");
   }
+
+  //   onDidReceiveNotificationResponse: (details) {
+  //     print("Notification tapped: ${details.payload}");
+  //     if (details.payload != null) {
+  //   final data = jsonDecode(details.payload!);
+
+  //   _handleNavigation(data);
+  // }
     },
   );
 }
@@ -174,7 +292,12 @@ static Future<void> localNotiInit() async {
 
    const details = NotificationDetails(
   android: androidDetails,
-  iOS: DarwinNotificationDetails(),
+  // iOS: DarwinNotificationDetails(),
+  iOS: const DarwinNotificationDetails(
+  presentAlert: true,
+  presentBadge: true,
+  presentSound: true,
+),
 );
 
     await _fln.show(0, title, body, details, payload: payload,);
